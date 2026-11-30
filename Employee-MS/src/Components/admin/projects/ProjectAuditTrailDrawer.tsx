@@ -401,27 +401,64 @@ export const ProjectAuditTrailDrawer: React.FC<ProjectAuditTrailDrawerProps> = (
             </div>
           </div>
 
-        {/* Telemetry Quick Strip */}
-        <div className="bg-slate-50 border-b border-slate-200 px-6 py-3 shrink-0">
-          <div className="grid grid-cols-4 gap-2 text-center">
-            <div className="p-2 bg-white rounded-lg border border-slate-200/80 shadow-2xs">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Total Events</span>
-              <span className="text-sm font-extrabold text-slate-800">{logs.length}</span>
+          {/* Executive Telemetry HUD Grid matching In-View Tasks, Budget HUD & Milestones Modals */}
+          <div className="bg-slate-50/60 border-b border-slate-200/80 px-3.5 sm:px-4 py-2.5 grid grid-cols-2 md:grid-cols-4 gap-2.5 shrink-0">
+            {/* 1. Total Events */}
+            <div className="p-2 sm:p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+              <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                <span>Total Events</span>
+                <i className="bi bi-journal-text text-indigo-500 text-xs"></i>
+              </div>
+              <div className="text-[13.5px] sm:text-[14.5px] font-extrabold text-slate-900 tracking-tight leading-tight">
+                {logs.length}
+              </div>
+              <div className="text-[9.5px] text-slate-400 mt-0.5">
+                Immutable audit records
+              </div>
             </div>
-            <div className="p-2 bg-white rounded-lg border border-slate-200/80 shadow-2xs">
-              <span className="text-[10px] uppercase font-bold text-indigo-500 block tracking-wider">Status Shifts</span>
-              <span className="text-sm font-extrabold text-indigo-700">{categoryCounts.status}</span>
+
+            {/* 2. Status Shifts */}
+            <div className="p-2 sm:p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+              <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                <span>Status Shifts</span>
+                <i className="bi bi-arrow-repeat text-indigo-500 text-xs"></i>
+              </div>
+              <div className="text-[13.5px] sm:text-[14.5px] font-extrabold text-indigo-700 tracking-tight leading-tight">
+                {categoryCounts.status}
+              </div>
+              <div className="text-[9.5px] text-slate-400 mt-0.5">
+                Lifecycle transitions
+              </div>
             </div>
-            <div className="p-2 bg-white rounded-lg border border-slate-200/80 shadow-2xs">
-              <span className="text-[10px] uppercase font-bold text-amber-600 block tracking-wider">Deadlines</span>
-              <span className="text-sm font-extrabold text-amber-700">{categoryCounts.deadline}</span>
+
+            {/* 3. Deadlines */}
+            <div className="p-2 sm:p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+              <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                <span>Deadline Diffs</span>
+                <i className="bi bi-calendar-event text-amber-500 text-xs"></i>
+              </div>
+              <div className="text-[13.5px] sm:text-[14.5px] font-extrabold text-amber-700 tracking-tight leading-tight">
+                {categoryCounts.deadline}
+              </div>
+              <div className="text-[9.5px] text-slate-400 mt-0.5">
+                Schedule modifications
+              </div>
             </div>
-            <div className="p-2 bg-white rounded-lg border border-slate-200/80 shadow-2xs">
-              <span className="text-[10px] uppercase font-bold text-emerald-600 block tracking-wider">Budget Diffs</span>
-              <span className="text-sm font-extrabold text-emerald-700">{categoryCounts.budget}</span>
+
+            {/* 4. Budget Diffs */}
+            <div className="p-2 sm:p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+              <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                <span>Budget Diffs</span>
+                <i className="bi bi-cash-stack text-emerald-500 text-xs"></i>
+              </div>
+              <div className="text-[13.5px] sm:text-[14.5px] font-extrabold text-emerald-700 tracking-tight leading-tight">
+                {categoryCounts.budget}
+              </div>
+              <div className="text-[9.5px] text-slate-400 mt-0.5">
+                {categoryCounts.blocker > 0 ? `${categoryCounts.blocker} blocker alerts` : "Capital & spend tracking"}
+              </div>
             </div>
           </div>
-        </div>
 
         {/* Search & Filter Category Pills */}
         <div className="px-6 py-3.5 border-b border-slate-200 space-y-3 shrink-0 bg-white">
