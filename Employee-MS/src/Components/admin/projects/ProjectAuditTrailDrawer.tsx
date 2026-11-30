@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import api from "../../../api/axios";
 
 export interface AuditTrailLogItem {
@@ -54,6 +55,18 @@ export const ProjectAuditTrailDrawer: React.FC<ProjectAuditTrailDrawerProps> = (
   useEffect(() => {
     if (isOpen && project?.id) {
       fetchAuditTrail();
+
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") onClose();
+      };
+      window.addEventListener("keydown", handleKeyDown);
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+
+      return () => {
+        window.removeEventListener("keydown", handleKeyDown);
+        document.body.style.overflow = originalOverflow;
+      };
     } else {
       setLogs([]);
       setError(null);
@@ -242,65 +255,151 @@ export const ProjectAuditTrailDrawer: React.FC<ProjectAuditTrailDrawerProps> = (
 
   if (!isOpen || !project) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/50 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
-      <div
-        className="w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col border-l border-slate-200 animate-in slide-in-from-right duration-200"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Drawer Header */}
-        <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white px-6 py-5 flex items-center justify-between gap-4 shrink-0 border-b border-indigo-900/40">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                {project.project_code || `PRJ-${String(project.id).padStart(4, "0")}`}
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
-                <i className="bi bi-clock-history"></i>
-                {logs.length} Recorded Changes
-              </span>
-              {project.department_name && (
-                <span className="px-2.5 py-0.5 rounded text-xs font-medium bg-white/10 text-white/80 border border-white/15">
-                  🏢 {project.department_name}
-                </span>
-              )}
-            </div>
-            <h3 className="text-lg font-bold text-white truncate mb-0.5">
-              {project.title}
-            </h3>
-            <p className="text-xs text-slate-300 mb-0">
-              Immutable historical change ledger & before/after differential audit
-            </p>
-          </div>
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[10000] bg-slate-950/60 backdrop-blur-xs overscroll-contain animate-in fade-in duration-150"
+      onClick={onClose}
+    >
+      {/* Centered strictly within the right-side content portion (offsetting sidebar on md+) */}
+      <div className="fixed inset-y-0 right-0 left-0 md:left-[240px] flex items-center justify-center p-3 sm:p-4 pointer-events-none">
+        <div
+          className="w-full max-w-[880px] max-h-[92vh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden animate-in zoom-in-95 duration-150 pointer-events-auto"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Header with Fluid Pastel Wave Background matching Executive Modal Suite */}
+          <div className="relative px-3.5 sm:px-4 py-3 sm:py-3.5 bg-white flex items-center justify-between border-b border-slate-200 overflow-hidden shrink-0">
+            {/* Top-Right Fluid Pastel Wave Background */}
+            <div className="absolute top-0 right-0 w-[360px] sm:w-[460px] h-full pointer-events-none overflow-hidden z-0">
+              <svg
+                viewBox="0 0 500 74"
+                fill="none"
+                preserveAspectRatio="none"
+                className="w-full h-full"
+              >
+                <defs>
+                  <mask id="auditModalWaveFadeMask">
+                    <linearGradient id="auditModalWaveFadeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="black" />
+                      <stop offset="18%" stopColor="white" />
+                      <stop offset="100%" stopColor="white" />
+                    </linearGradient>
+                    <rect width="500" height="74" fill="url(#auditModalWaveFadeGrad)" />
+                  </mask>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleExportCSV}
-              disabled={logs.length === 0}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer disabled:opacity-40"
-              title="Export Audit Trail to CSV"
-            >
-              <i className="bi bi-file-earmark-spreadsheet"></i>
-            </button>
-            <button
-              type="button"
-              onClick={fetchAuditTrail}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer"
-              title="Refresh Audit Ledger"
-            >
-              <i className="bi bi-arrow-clockwise"></i>
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer"
-              title="Close Drawer"
-            >
-              <i className="bi bi-x-lg"></i>
-            </button>
+                  <linearGradient id="auditModalWaveGrad1" x1="0%" y1="0%" x2="100%" y2="70%">
+                    <stop offset="0%" stopColor="#E0E7FF" stopOpacity="0.2" />
+                    <stop offset="30%" stopColor="#D7E0FC" stopOpacity="0.85" />
+                    <stop offset="65%" stopColor="#E0E7FE" stopOpacity="0.9" />
+                    <stop offset="100%" stopColor="#EDE9FE" stopOpacity="0.7" />
+                  </linearGradient>
+
+                  <linearGradient id="auditModalWaveGrad2" x1="15%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#D8E2FB" stopOpacity="0.3" />
+                    <stop offset="30%" stopColor="#C7D2FE" stopOpacity="0.85" />
+                    <stop offset="60%" stopColor="#DDD6FE" stopOpacity="0.9" />
+                    <stop offset="85%" stopColor="#E9D5FF" stopOpacity="0.85" />
+                    <stop offset="100%" stopColor="#F3E8FF" stopOpacity="0.4" />
+                  </linearGradient>
+
+                  <linearGradient id="auditModalWaveGrad3" x1="30%" y1="10%" x2="95%" y2="100%">
+                    <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.5" />
+                    <stop offset="45%" stopColor="#DDD6FE" stopOpacity="0.75" />
+                    <stop offset="100%" stopColor="#C4B5FD" stopOpacity="0.7" />
+                  </linearGradient>
+                </defs>
+
+                <g mask="url(#auditModalWaveFadeMask)">
+                  <path
+                    d="M0 26 C60 10 120 8 180 18 C245 28 305 50 370 38 C425 28 465 10 500 20 V0 H0 Z"
+                    fill="url(#auditModalWaveGrad1)"
+                  />
+                  <path
+                    d="M0 50 C80 34 145 12 215 10 C280 8 330 32 390 44 C445 54 475 38 500 28 V0 H0 Z"
+                    fill="url(#auditModalWaveGrad2)"
+                  />
+                  <path
+                    d="M130 38 C195 26 260 48 325 56 C385 64 445 50 500 38 V8 C470 20 420 18 370 24 C310 34 235 32 130 38 Z"
+                    fill="url(#auditModalWaveGrad3)"
+                    opacity="0.75"
+                  />
+                </g>
+              </svg>
+            </div>
+
+            {/* Left: Squircle Clock Icon + Project Information */}
+            <div className="flex items-center gap-3 relative z-10 min-w-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-700 text-white flex items-center justify-center font-bold text-lg sm:text-xl shadow-md shadow-indigo-500/20 shrink-0 border border-white/20">
+                <i className="bi bi-clock-history text-amber-300"></i>
+              </div>
+
+              <div className="min-w-0">
+                {/* Project Title + PRJ-ID Pill */}
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="font-bold text-[13.5px] sm:text-[14.5px] text-slate-900 mb-0 tracking-tight leading-tight truncate">
+                    {project.title}
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono bg-indigo-50 text-indigo-700 border border-indigo-100 shadow-2xs">
+                    {project.project_code || `PRJ-${String(project.id).padStart(4, "0")}`}
+                  </span>
+                </div>
+
+                {/* Subtitle Line with Department & Description */}
+                <div className="text-[10.5px] sm:text-[11px] text-slate-400 mb-1 font-normal leading-tight truncate mt-0.5 flex items-center gap-1.5 flex-wrap">
+                  {project.department_name && (
+                    <span className="flex items-center gap-1 font-medium text-slate-500">
+                      <i className="bi bi-building text-[9.5px] text-indigo-500"></i>
+                      <span>{project.department_name}</span>
+                    </span>
+                  )}
+                  {project.department_name && <span>•</span>}
+                  <span>Immutable historical change ledger & differential audit</span>
+                </div>
+
+                {/* Meta Pills */}
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <div className="inline-flex items-center gap-1 px-2 py-0.2 rounded-md text-[9.5px] font-bold bg-emerald-50/80 text-emerald-700 border border-emerald-200/90 shadow-2xs">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-xs shadow-emerald-500/50"></span>
+                    <span>{logs.length} Recorded Changes</span>
+                  </div>
+                  <div className="inline-flex items-center gap-1 px-2 py-0.2 rounded-md text-[9.5px] font-bold bg-indigo-50/80 text-indigo-700 border border-indigo-200/90 shadow-2xs">
+                    <i className="bi bi-shield-check text-[9px] text-indigo-600"></i>
+                    <span>Immutable Audit Trail</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Export CSV, Refresh & Close Button */}
+            <div className="flex items-center gap-1.5 shrink-0 relative z-10">
+              <button
+                type="button"
+                onClick={handleExportCSV}
+                disabled={logs.length === 0}
+                className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200/90 shadow-2xs text-[11px] font-semibold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+                title="Export Audit Trail to CSV"
+              >
+                <i className="bi bi-file-earmark-spreadsheet text-indigo-600 text-xs"></i>
+                <span className="hidden sm:inline">Export CSV</span>
+              </button>
+              <button
+                type="button"
+                onClick={fetchAuditTrail}
+                className="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 text-slate-500 hover:text-indigo-600 border border-slate-200/90 shadow-2xs flex items-center justify-center transition-all cursor-pointer text-xs"
+                title="Refresh Audit Ledger"
+              >
+                <i className="bi bi-arrow-clockwise text-xs"></i>
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 text-slate-400 hover:text-slate-600 border border-slate-200/90 shadow-2xs flex items-center justify-center transition-all cursor-pointer text-xs"
+                title="Close Audit Trail"
+                aria-label="Close"
+              >
+                <i className="bi bi-x-lg text-xs"></i>
+              </button>
+            </div>
           </div>
-        </div>
 
         {/* Telemetry Quick Strip */}
         <div className="bg-slate-50 border-b border-slate-200 px-6 py-3 shrink-0">
@@ -586,8 +685,10 @@ export const ProjectAuditTrailDrawer: React.FC<ProjectAuditTrailDrawerProps> = (
             Close Ledger
           </button>
         </div>
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 export default ProjectAuditTrailDrawer;
