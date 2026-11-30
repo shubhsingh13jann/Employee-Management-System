@@ -521,169 +521,175 @@ export const ProjectAuditTrailDrawer: React.FC<ProjectAuditTrailDrawerProps> = (
             </div>
           </div>
 
-        {/* Drawer Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-6">
-          {loading ? (
-            <div className="flex flex-col items-center justify-center py-20 text-slate-400 space-y-3">
-              <div className="w-9 h-9 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-              <p className="text-xs font-medium">Querying enterprise immutable audit trail...</p>
-            </div>
-          ) : error ? (
-            <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-              <i className="bi bi-exclamation-triangle-fill text-rose-600 text-base"></i>
-              <span>{error}</span>
-            </div>
-          ) : filteredLogs.length === 0 ? (
-            <div className="text-center py-16 px-4">
-              <div className="w-16 h-16 mx-auto mb-3 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl">
-                <i className="bi bi-journal-x"></i>
+          {/* Modal Scrollable Content */}
+          <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 bg-slate-50/40">
+            {loading ? (
+              <div className="py-16 text-center text-slate-400 space-y-2.5">
+                <div className="w-7 h-7 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                <p className="text-xs font-medium mb-0">Querying enterprise immutable audit trail...</p>
               </div>
-              <h4 className="text-sm font-bold text-slate-800 mb-1">No Audit Records Found</h4>
-              <p className="text-xs text-slate-500 max-w-xs mx-auto">
-                {searchQuery || selectedCategory !== "all"
-                  ? "No change logs match your current filter criteria. Try resetting the filters."
-                  : "No modifications have been recorded for this initiative yet."}
-              </p>
-              {(searchQuery || selectedCategory !== "all") && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory("all");
-                    setSearchQuery("");
-                  }}
-                  className="mt-3 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-all cursor-pointer"
-                >
-                  Reset All Filters
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-200">
-              {filteredLogs.map((log) => {
-                const visual = getLogVisual(log);
-                const { formatted, relative } = formatTimestamp(log.created_at);
-                const hasDiff = (log.old_value !== null && log.old_value !== undefined) || (log.new_value !== null && log.new_value !== undefined);
+            ) : error ? (
+              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2 shadow-2xs">
+                <i className="bi bi-exclamation-triangle-fill text-rose-600 text-sm"></i>
+                <span className="font-medium">{error}</span>
+              </div>
+            ) : filteredLogs.length === 0 ? (
+              <div className="p-10 text-center bg-white rounded-2xl border border-dashed border-slate-200 shadow-2xs">
+                <div className="w-11 h-11 mx-auto mb-3 rounded-xl bg-purple-50 border border-purple-100 text-indigo-600 flex items-center justify-center text-lg shadow-2xs">
+                  <i className="bi bi-journal-x"></i>
+                </div>
+                <h4 className="text-[13px] font-bold text-slate-900 mb-1 tracking-tight">No Audit Records Found</h4>
+                <p className="text-[11px] text-slate-400 max-w-xs mx-auto leading-relaxed mb-0">
+                  {searchQuery || selectedCategory !== "all"
+                    ? "No change logs match your current filter criteria. Try resetting the filters."
+                    : "No modifications have been recorded for this initiative yet."}
+                </p>
+                {(searchQuery || selectedCategory !== "all") && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory("all");
+                      setSearchQuery("");
+                    }}
+                    className="mt-3.5 px-4 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/20 transition-all cursor-pointer"
+                  >
+                    Reset All Filters
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="relative pl-7 space-y-3.5 before:content-[''] before:absolute before:left-3 before:top-3 before:bottom-3 before:w-[1.5px] before:bg-slate-200/80">
+                {filteredLogs.map((log) => {
+                  const visual = getLogVisual(log);
+                  const { formatted, relative } = formatTimestamp(log.created_at);
+                  const hasDiff = (log.old_value !== null && log.old_value !== undefined) || (log.new_value !== null && log.new_value !== undefined);
 
-                return (
-                  <div key={log.id} className="relative group">
-                    {/* Timeline Node Icon */}
-                    <div
-                      className={`absolute -left-6 top-1.5 w-6 h-6 rounded-full flex items-center justify-center text-xs shadow-md z-10 transition-transform group-hover:scale-110 ${visual.nodeBg}`}
-                    >
-                      <i className={`bi ${visual.icon} text-[11px]`}></i>
-                    </div>
-
-                    {/* Event Card */}
-                    <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs hover:shadow-md transition-all hover:border-slate-300">
-                      {/* Top Header: Action Type, Badge & Timestamps */}
-                      <div className="flex items-start justify-between gap-2 mb-2">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className={`px-2 py-0.5 rounded text-[11px] font-bold border ${visual.bg}`}>
-                            {log.action_type}
-                          </span>
-                          {log.field_name && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-100 text-slate-600 border border-slate-200">
-                              field: {log.field_name}
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-right shrink-0">
-                          <span className="text-[11px] font-bold text-slate-700 block">
-                            {formatted}
-                          </span>
-                          <span className="text-[10px] text-slate-400 block font-medium">
-                            {relative}
-                          </span>
-                        </div>
+                  return (
+                    <div key={log.id} className="relative group">
+                      {/* Timeline Node Icon */}
+                      <div
+                        className={`absolute -left-7 top-3 w-6.5 h-6.5 rounded-xl flex items-center justify-center text-xs shadow-sm z-10 border border-white/20 transition-transform group-hover:scale-105 ${visual.nodeBg}`}
+                      >
+                        <i className={`bi ${visual.icon} text-[10.5px]`}></i>
                       </div>
 
-                      {/* Before / After Diff Visual Component */}
-                      {hasDiff && (
-                        <div className="my-2.5 p-3 rounded-lg bg-slate-50 border border-slate-200/90 space-y-1.5">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                            <i className="bi bi-arrow-left-right"></i>
-                            <span>Modification Difference</span>
-                          </div>
-                          <div className="grid grid-cols-2 gap-2 text-xs">
-                            <div className="p-2 rounded bg-rose-50 border border-rose-200 text-rose-900">
-                              <span className="text-[10px] font-bold text-rose-500 uppercase tracking-wider block mb-0.5 flex items-center gap-1">
-                                <i className="bi bi-dash-circle-fill"></i> Previous
-                              </span>
-                              <div className="font-mono text-xs font-semibold truncate" title={log.old_value || "None"}>
-                                {log.old_value || <span className="italic text-slate-400">None</span>}
-                              </div>
-                            </div>
-                            <div className="p-2 rounded bg-emerald-50 border border-emerald-200 text-emerald-900">
-                              <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider block mb-0.5 flex items-center gap-1">
-                                <i className="bi bi-plus-circle-fill"></i> New
-                              </span>
-                              <div className="font-mono text-xs font-semibold truncate" title={log.new_value || "None"}>
-                                {log.new_value || <span className="italic text-slate-400">None</span>}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Event Narrative Details */}
-                      <p className="text-xs text-slate-700 mb-3 leading-relaxed">
-                        {log.details}
-                      </p>
-
-                      {/* Performer Footer Strip */}
-                      <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                        <div className="flex items-center gap-2">
-                          {log.performer_image ? (
-                            <img
-                              src={log.performer_image}
-                              alt={log.performer_name || "Performer"}
-                              className="w-5 h-5 rounded-full object-cover border border-slate-200"
-                            />
-                          ) : (
-                            <div className="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-[10px]">
-                              {(log.performer_name || "A").charAt(0).toUpperCase()}
-                            </div>
-                          )}
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-semibold text-slate-800">
-                              {log.performer_name || log.performed_by || "System Admin"}
+                      {/* Event Card */}
+                      <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-2xs hover:border-slate-300 transition-all">
+                        {/* Top Header: Action Type, Badge & Timestamps */}
+                        <div className="flex items-start justify-between gap-2 mb-2">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border shadow-2xs ${visual.bg}`}>
+                              {log.action_type}
                             </span>
-                            {log.performer_role && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase bg-slate-100 text-slate-600 border border-slate-200">
-                                {log.performer_role}
+                            {log.field_name && (
+                              <span className="px-2 py-0.5 rounded-md text-[9.5px] font-mono bg-slate-50 text-slate-600 border border-slate-200/80 shadow-2xs">
+                                field: {log.field_name}
                               </span>
                             )}
                           </div>
+                          <div className="text-right shrink-0">
+                            <span className="text-[10.5px] font-bold text-slate-700 block">
+                              {formatted}
+                            </span>
+                            <span className="text-[9.5px] text-slate-400 block font-medium">
+                              {relative}
+                            </span>
+                          </div>
                         </div>
 
-                        {log.performer_email && (
-                          <span className="text-[11px] text-slate-400 truncate max-w-[200px]" title={log.performer_email}>
-                            {log.performer_email}
-                          </span>
+                        {/* Before / After Diff Visual Component */}
+                        {hasDiff && (
+                          <div className="my-2.5 p-2.5 sm:p-3 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-1.5">
+                            <div className="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                              <i className="bi bi-arrow-left-right text-indigo-500"></i>
+                              <span>Modification Difference</span>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                              <div className="p-2 rounded-xl bg-rose-50/80 border border-rose-200/80 text-rose-900 shadow-2xs">
+                                <span className="text-[9.5px] font-bold text-rose-600 uppercase tracking-wider block mb-0.5 flex items-center gap-1">
+                                  <i className="bi bi-dash-circle-fill"></i> Previous
+                                </span>
+                                <div className="font-mono text-[11px] font-semibold truncate" title={log.old_value || "None"}>
+                                  {log.old_value || <span className="italic text-slate-400">None</span>}
+                                </div>
+                              </div>
+                              <div className="p-2 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-emerald-900 shadow-2xs">
+                                <span className="text-[9.5px] font-bold text-emerald-600 uppercase tracking-wider block mb-0.5 flex items-center gap-1">
+                                  <i className="bi bi-plus-circle-fill"></i> New
+                                </span>
+                                <div className="font-mono text-[11px] font-semibold truncate" title={log.new_value || "None"}>
+                                  {log.new_value || <span className="italic text-slate-400">None</span>}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
                         )}
+
+                        {/* Event Narrative Details */}
+                        <p className="text-xs text-slate-600 mb-3 leading-relaxed">
+                          {log.details}
+                        </p>
+
+                        {/* Performer Footer Strip */}
+                        <div className="pt-2.5 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-500">
+                          <div className="flex items-center gap-2">
+                            {log.performer_image ? (
+                              <img
+                                src={log.performer_image}
+                                alt={log.performer_name || "Performer"}
+                                className="w-5.5 h-5.5 rounded-lg object-cover border border-slate-200 shrink-0 shadow-2xs"
+                              />
+                            ) : (
+                              <div className="w-5.5 h-5.5 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center font-bold text-[9.5px] shrink-0 shadow-2xs border border-white/20">
+                                {(log.performer_name || "A").charAt(0).toUpperCase()}
+                              </div>
+                            )}
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-bold text-slate-800">
+                                {log.performer_name || log.performed_by || "System Admin"}
+                              </span>
+                              {log.performer_role && (
+                                <span className="px-1.5 py-0.2 rounded-md text-[9px] font-bold uppercase bg-slate-100 text-slate-600 border border-slate-200/80 shadow-2xs">
+                                  {log.performer_role}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          {log.performer_email && (
+                            <span className="text-[10px] font-mono text-slate-400 truncate max-w-[200px]" title={log.performer_email}>
+                              {log.performer_email}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
-        {/* Drawer Footer */}
-        <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0 text-xs text-slate-500">
-          <span className="flex items-center gap-1.5">
-            <i className="bi bi-shield-check text-emerald-600"></i>
-            SOC2 & Enterprise Audit Logging Compliant
-          </span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold transition-all cursor-pointer"
-          >
-            Close Ledger
-          </button>
-        </div>
+          {/* Modal Footer matching Executive Tab Standard */}
+          <div className="px-3.5 sm:px-4 py-2.5 sm:py-3 bg-white border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+            <div className="text-[10.5px] text-slate-400 font-medium flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-xs shadow-emerald-500/50"></span>
+              <span>
+                SOC2 & Enterprise Audit Logging Compliant • Showing{" "}
+                <strong className="text-slate-700">{filteredLogs.length}</strong> of{" "}
+                <strong className="text-slate-700">{logs.length}</strong>
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm shadow-indigo-600/20 transition-all cursor-pointer flex items-center gap-1.5 active:scale-98"
+              >
+                <span>Done</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>,
