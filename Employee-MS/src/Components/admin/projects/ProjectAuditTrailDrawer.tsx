@@ -460,104 +460,66 @@ export const ProjectAuditTrailDrawer: React.FC<ProjectAuditTrailDrawerProps> = (
             </div>
           </div>
 
-        {/* Search & Filter Category Pills */}
-        <div className="px-6 py-3.5 border-b border-slate-200 space-y-3 shrink-0 bg-white">
-          {/* Search Box */}
-          <div className="relative">
-            <i className="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by action, performer name, values, or details..."
-              className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
-              >
-                <i className="bi bi-x"></i>
-              </button>
-            )}
-          </div>
+          {/* Filter & Search Toolbar matching In-View Tasks & Budget HUD */}
+          <div className="px-3.5 sm:px-4 py-2.5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2.5 shrink-0 bg-white">
+            {/* Category Filter Chips */}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {(
+                [
+                  { id: "all", label: "All Events", icon: null, count: categoryCounts.all },
+                  { id: "status", label: "Status", icon: "bi-arrow-repeat", count: categoryCounts.status },
+                  { id: "deadline", label: "Deadlines", icon: "bi-calendar-event", count: categoryCounts.deadline },
+                  { id: "budget", label: "Budget", icon: "bi-cash-stack", count: categoryCounts.budget },
+                  { id: "supervisor", label: "Supervisor", icon: "bi-person-badge", count: categoryCounts.supervisor },
+                  { id: "blocker", label: "Blockers", icon: "bi-shield-slash", count: categoryCounts.blocker },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(f.id)}
+                  className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                    selectedCategory === f.id
+                      ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                      : "bg-white text-slate-600 border-slate-200/90 hover:bg-slate-50 hover:text-slate-900"
+                  }`}
+                >
+                  {f.icon && <i className={`bi ${f.icon} text-[11px]`}></i>}
+                  <span>{f.label}</span>
+                  <span
+                    className={`px-1.5 py-0.2 rounded-full text-[9px] font-bold ${
+                      selectedCategory === f.id
+                        ? "bg-white/20 text-white"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {f.count}
+                  </span>
+                </button>
+              ))}
+            </div>
 
-          {/* Filter Chips */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("all")}
-              className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                selectedCategory === "all"
-                  ? "bg-indigo-600 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              All Events ({categoryCounts.all})
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("status")}
-              className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1 ${
-                selectedCategory === "status"
-                  ? "bg-indigo-600 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              <i className="bi bi-arrow-repeat"></i>
-              Status ({categoryCounts.status})
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("deadline")}
-              className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1 ${
-                selectedCategory === "deadline"
-                  ? "bg-amber-600 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              <i className="bi bi-calendar-event"></i>
-              Deadlines ({categoryCounts.deadline})
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("budget")}
-              className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1 ${
-                selectedCategory === "budget"
-                  ? "bg-emerald-600 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              <i className="bi bi-cash-stack"></i>
-              Budget ({categoryCounts.budget})
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("supervisor")}
-              className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1 ${
-                selectedCategory === "supervisor"
-                  ? "bg-purple-600 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              <i className="bi bi-person-badge"></i>
-              Supervisor ({categoryCounts.supervisor})
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("blocker")}
-              className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1 ${
-                selectedCategory === "blocker"
-                  ? "bg-rose-600 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              <i className="bi bi-shield-slash"></i>
-              Blockers ({categoryCounts.blocker})
-            </button>
+            {/* Search Box */}
+            <div className="relative min-w-[200px] sm:min-w-[240px]">
+              <i className="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search action, performer, or diff..."
+                className="w-full text-xs pl-8 pr-8 py-1.5 rounded-xl bg-slate-50/70 border border-slate-200/80 text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all shadow-2xs"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
+                >
+                  <i className="bi bi-x-lg text-[10px]"></i>
+                </button>
+              )}
+            </div>
           </div>
-        </div>
 
         {/* Drawer Scrollable Content */}
         <div className="flex-1 overflow-y-auto p-6">
